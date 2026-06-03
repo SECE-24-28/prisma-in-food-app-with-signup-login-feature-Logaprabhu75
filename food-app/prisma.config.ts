@@ -1,0 +1,19 @@
+import path from 'node:path'
+import { defineConfig } from 'prisma/config'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { Pool } from 'pg'
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL ?? 'postgresql://postgres:password@localhost:5432/foodapp' })
+
+export default defineConfig({
+  earlyAccess: true,
+  schema: path.join(__dirname, 'prisma/schema.prisma'),
+  datasource: {
+    url: process.env.DATABASE_URL ?? 'postgresql://postgres:password@localhost:5432/foodapp',
+  },
+  migrate: {
+    async adapter() {
+      return new PrismaPg(pool)
+    },
+  },
+})
